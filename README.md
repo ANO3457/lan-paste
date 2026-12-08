@@ -173,10 +173,16 @@ Modern Windows 10 and 11 include `curl.exe` out of the box:
     -H "X-Paste-TTL: 24" ^
     --data-binary @config.yaml
   ```
-- **Send text from stdin (includes trailing newline):**
+- **Send text from stdin without a line terminator:**
+  ```cmd
+  <nul set /p "=hello from cmd"| curl.exe -fsS http://HOST-LAN-IP:8000/api/pastes --data-binary @-
+  ```
+  The paste content is exactly `hello from cmd`. `set /p` drops leading spaces from the text.
+- **Send text from stdin with `echo` (adds CRLF):**
   ```cmd
   echo hello from cmd| curl.exe -fsS http://HOST-LAN-IP:8000/api/pastes --data-binary @-
   ```
+  The paste content is `hello from cmd` followed by CRLF (`\r\n`).
 - **Read paste by ID:**
   ```cmd
   curl.exe -fsS http://HOST-LAN-IP:8000/api/pastes/PASTE_ID
@@ -185,7 +191,7 @@ Modern Windows 10 and 11 include `curl.exe` out of the box:
   ```cmd
   start http://HOST-LAN-IP:8000/p/PASTE_ID
   ```
-- *Platform note:* `cmd.exe` uses `^` for line continuation and double quotes (`"`) for header arguments. Notice that `echo` in `cmd.exe` always appends a trailing CRLF line terminator to stdin; omitting the space before the pipe (`echo text|`) only avoids inserting an unwanted space character before that newline. To send exact text without a line terminator from Windows, write it to a file or use PowerShell/Bash.
+- *Platform note:* `cmd.exe` uses `^` for line continuation and double quotes (`"`) for header arguments. `echo` always ends its output with CRLF; leaving out the space before the pipe (`echo text|`) only keeps a space out of the paste. Quote the `set /p` text as shown (`"=text"`): unquoted, `cmd.exe` adds a trailing space to the left side of the pipe.
 
 ## Maintenance
 
